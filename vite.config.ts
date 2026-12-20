@@ -15,7 +15,9 @@ export default defineConfig({
   pack: {
     entry: ['src/index.ts'],
     format: ['esm', 'cjs'],
-    dts: true,
+    dts: {
+      generator: 'tsgo',
+    },
     clean: true,
   },
   test: {
