@@ -1,30 +1,32 @@
 # geohashes-along
 
-Find the geohashes of a given precision along a GeoJSON LineString or MultiLineString Geometry or Feature.
+Find the geohashes of a given precision along a GeoJSON `LineString` or `MultiLineString` Geometry or Feature.
 
 ## Installation
 
-Using npm, `npm i geohashes-along`.
-
-Using yarn, `yarn add geohashes-along`.
+```sh
+bun add geohashes-along
+# or
+npm install geohashes-along
+```
 
 ## Usage
 
-Using `import`:
+ESM:
 
-```javascript
+```js
 import { getGeohashesAlong } from 'geohashes-along';
 ```
 
-In a CommonJS environment:
+CommonJS:
 
-```javascript
+```js
 const { getGeohashesAlong } = require('geohashes-along');
 ```
 
-Then:
+Example:
 
-```javascript
+```js
 const lineString = {
   type: 'LineString',
   coordinates: [
@@ -33,77 +35,43 @@ const lineString = {
   ],
 };
 
-const geohashesAlong = getGeohashesAlong(lineString, 5);
-// geohashesAlong is ['eyebx', 'eys08', 'eys09', 'eys0d']
+const geohashes = getGeohashesAlong(lineString, 5);
+// ['eyebx', 'eys08', 'eys09', 'eys0d']
 ```
 
-## Table of contents
+## API
 
-### Functions
+### `getGeohashesAlong(feature, precision)`
 
-- [getGeohashesAlong](modules.md#getgeohashesalong)
-- [getGeohashesAlongLineString](modules.md#getgeohashesalonglinestring)
-- [getGeohashesAlongMultiLineString](modules.md#getgeohashesalongmultilinestring)
+Returns a deduplicated list of geohashes along a `LineString` or `MultiLineString` GeoJSON `Feature` or `Geometry`.
 
-## Functions
+- `feature`: `Feature<LineString | MultiLineString> | LineString | MultiLineString`
+- `precision`: `number` (integer from `1` to `12`)
+- Returns: `string[]`
+- Throws `InputError` on `null`, `undefined`, non-object inputs, `Feature` with `geometry: null`, or unsupported GeoJSON types.
+- Throws `RangeError` if `precision` is not an integer between `1` and `12`.
 
-### getGeohashesAlong
+### `getGeohashesAlongLineString(lineString, precision)`
 
-▸ **getGeohashesAlong**(`feature`: _Feature_<LineString \| MultiLineString\> \| LineString \| MultiLineString, `precision`: _number_): _string_[]
+Returns a deduplicated list of geohashes along a `LineString` geometry. Single-coordinate lines return the geohash containing that coordinate; empty lines return `[]` (after validating `precision`).
 
-Get a list of geohashes along a LineString or MultiLineString GeoJSON Feature or Geometry. This is the generic method.
+- `lineString`: `LineString`
+- `precision`: `number` (integer from `1` to `12`)
+- Returns: `string[]`
 
-**`export`**
+### `getGeohashesAlongMultiLineString(multiLineString, precision)`
 
-#### Parameters
+Returns a deduplicated list of geohashes along a `MultiLineString` geometry.
 
-| Name        | Type                                                                       | Description                        |
-| :---------- | :------------------------------------------------------------------------- | :--------------------------------- |
-| `feature`   | _Feature_<LineString \| MultiLineString\> \| LineString \| MultiLineString | The GeoJSON Feature or Geometry    |
-| `precision` | _number_                                                                   | The precision for the geohash list |
+- `multiLineString`: `MultiLineString`
+- `precision`: `number` (integer from `1` to `12`)
+- Returns: `string[]`
 
-**Returns:** _string_[]
+## Development
 
-The list of geohashes along the line
-
----
-
-### getGeohashesAlongLineString
-
-▸ **getGeohashesAlongLineString**(`lineString`: LineString, `precision`: _number_): _string_[]
-
-Get a list of geohashes along a LineString Geometry
-
-**`export`**
-
-#### Parameters
-
-| Name         | Type       | Description                        |
-| :----------- | :--------- | :--------------------------------- |
-| `lineString` | LineString | The LineString Geometry            |
-| `precision`  | _number_   | The precision for the geohash list |
-
-**Returns:** _string_[]
-
-The geohashes along the LineString
-
----
-
-### getGeohashesAlongMultiLineString
-
-▸ **getGeohashesAlongMultiLineString**(`multiLineString`: MultiLineString, `precision`: _number_): _string_[]
-
-Get a list of geohashes along a MultiLineString Geometry
-
-**`export`**
-
-#### Parameters
-
-| Name              | Type            | Description                        |
-| :---------------- | :-------------- | :--------------------------------- |
-| `multiLineString` | MultiLineString | The MultiLineString Geometry       |
-| `precision`       | _number_        | The precision for the geohash list |
-
-**Returns:** _string_[]
-
-The geohashes along the MultiLineString
+```sh
+bun install
+bun run check     # lint, format, typecheck (Vite+)
+bun run coverage  # Vitest with v8 coverage
+bun run build     # ESM + CJS bundles and .d.mts/.d.cts declarations
+```
