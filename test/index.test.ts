@@ -1,5 +1,6 @@
-import {Feature, LineString, MultiLineString, Point, Position} from 'geojson';
-import {getGeohashesAlong, getGeohashesAlongLineString} from '../src/index';
+import type { Feature, LineString, MultiLineString, Point, Position } from 'geojson';
+import { describe, expect, test } from 'vitest';
+import { getGeohashesAlong, getGeohashesAlongLineString } from '../src/index.ts';
 
 function lineString(coordinates: Position[]): LineString {
   return {
@@ -8,9 +9,18 @@ function lineString(coordinates: Position[]): LineString {
   };
 }
 
-const lineStringInOne = lineString([[-5.646972656250001, 36.679433365517774], [-5.654869079589845, 36.667592771893275]]);
-const lineStringInTwo = lineString([[-5.646972656250001, 36.679433365517774], [-5.595640857204868, 36.68808899697991]]);
-const lineStringInFour = lineString([[-5.646972656250001, 36.679433365517774], [-5.52103918210534, 36.67588866176514]]);
+const lineStringInOne = lineString([
+  [-5.646972656250001, 36.679433365517774],
+  [-5.654869079589845, 36.667592771893275],
+]);
+const lineStringInTwo = lineString([
+  [-5.646972656250001, 36.679433365517774],
+  [-5.595640857204868, 36.68808899697991],
+]);
+const lineStringInFour = lineString([
+  [-5.646972656250001, 36.679433365517774],
+  [-5.52103918210534, 36.67588866176514],
+]);
 
 describe('Test along methods for LineStrings', () => {
   test('LineStrings in same geohash should return only one for that precision', () => {
@@ -22,15 +32,17 @@ describe('Test along methods for LineStrings', () => {
   });
 
   test('Test a few more geohashes between', () => {
-    expect(getGeohashesAlongLineString(lineStringInFour, 5)).toStrictEqual(['eyebx', 'eys08', 'eys09', 'eys0d']);
+    expect(getGeohashesAlongLineString(lineStringInFour, 5)).toStrictEqual([
+      'eyebx',
+      'eys08',
+      'eys09',
+      'eys0d',
+    ]);
   });
 
   test('Single-coordinate LineString returns the geohash for that coordinate', () => {
     expect(
-      getGeohashesAlongLineString(
-        lineString([[-5.646972656250001, 36.679433365517774]]),
-        5
-      )
+      getGeohashesAlongLineString(lineString([[-5.646972656250001, 36.679433365517774]]), 5)
     ).toStrictEqual(['eyebx']);
   });
 });
@@ -38,41 +50,17 @@ describe('Test along methods for LineStrings', () => {
 describe('Test along methods for MultiLineStrings', () => {
   test('The geohashes in a MultiLineString should be equal to the geohashes in each LineString that forms it', () => {
     const line1 = [
-      [
-        -5.883596,
-        41.820455,
-      ],
-      [
-        -4.389886,
-        42.183759,
-      ],
-      [
-        -3.489267,
-        41.570252,
-      ],
-      [
-        -4.966502,
-        40.734771,
-      ],
+      [-5.883596, 41.820455],
+      [-4.389886, 42.183759],
+      [-3.489267, 41.570252],
+      [-4.966502, 40.734771],
     ];
 
     const line2 = [
-      [
-        -6.114243,
-        40.225024,
-      ],
-      [
-        -3.621065,
-        39.478606,
-      ],
-      [
-        -3.143297,
-        40.446947,
-      ],
-      [
-        -4.302021,
-        40.513799,
-      ],
+      [-6.114243, 40.225024],
+      [-3.621065, 39.478606],
+      [-3.143297, 40.446947],
+      [-4.302021, 40.513799],
     ];
 
     const multiLineString: MultiLineString = {
@@ -83,7 +71,9 @@ describe('Test along methods for MultiLineStrings', () => {
     const hashesInLine1 = getGeohashesAlong(lineString(line1), 5);
     const hashesInLine2 = getGeohashesAlong(lineString(line2), 5);
 
-    expect(getGeohashesAlong(multiLineString, 5).sort()).toStrictEqual([...new Set([...hashesInLine1, ...hashesInLine2])].sort());
+    expect(getGeohashesAlong(multiLineString, 5).sort()).toStrictEqual(
+      [...new Set([...hashesInLine1, ...hashesInLine2])].sort()
+    );
   });
 });
 
@@ -115,23 +105,15 @@ describe('Test error throwing', () => {
   });
 
   test('Null, undefined, and null-geometry Feature inputs throw InputError', () => {
-    expect(() => getGeohashesAlong(null as any, 5)).toThrow(
-      /Unsupported GeoJSON type/
-    );
-    expect(() => getGeohashesAlong(undefined as any, 5)).toThrow(
-      /Unsupported GeoJSON type/
-    );
+    expect(() => getGeohashesAlong(null as any, 5)).toThrow(/Unsupported GeoJSON type/);
+    expect(() => getGeohashesAlong(undefined as any, 5)).toThrow(/Unsupported GeoJSON type/);
     expect(() =>
       getGeohashesAlong({ type: 'Feature', geometry: null, properties: {} } as any, 5)
     ).toThrow(/Unsupported GeoJSON type/);
   });
 
   test('Invalid precision throws even for empty LineString coordinates', () => {
-    expect(() => getGeohashesAlongLineString(lineString([]), 0)).toThrow(
-      RangeError
-    );
-    expect(() => getGeohashesAlongLineString(lineString([]), 1.5)).toThrow(
-      RangeError
-    );
+    expect(() => getGeohashesAlongLineString(lineString([]), 0)).toThrow(RangeError);
+    expect(() => getGeohashesAlongLineString(lineString([]), 1.5)).toThrow(RangeError);
   });
 });

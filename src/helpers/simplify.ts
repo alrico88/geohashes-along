@@ -1,4 +1,4 @@
-import {MultiLineString, LineString} from 'geojson';
+import type { LineString, MultiLineString } from 'geojson';
 
 /**
  * Converts a MultiLineString into an array of LineStrings
@@ -9,7 +9,7 @@ import {MultiLineString, LineString} from 'geojson';
  */
 export function getLineStringsFromMultiLineString(multiLineString: MultiLineString): LineString[] {
   return multiLineString.coordinates.map((coords) => ({
-      type: 'LineString',
-      coordinates: coords,
-    }));
+    type: 'LineString',
+    coordinates: coords,
+  }));
 }

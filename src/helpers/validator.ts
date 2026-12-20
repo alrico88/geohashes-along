@@ -1,4 +1,4 @@
-import {GeoJSON, Geometry} from 'geojson';
+import type { GeoJSON, Geometry } from 'geojson';
 
 class InputError extends Error {
   constructor(
