@@ -24,6 +24,15 @@ describe('Test along methods for LineStrings', () => {
   test('Test a few more geohashes between', () => {
     expect(getGeohashesAlongLineString(lineStringInFour, 5)).toStrictEqual(['eyebx', 'eys08', 'eys09', 'eys0d']);
   });
+
+  test('Single-coordinate LineString returns the geohash for that coordinate', () => {
+    expect(
+      getGeohashesAlongLineString(
+        lineString([[-5.646972656250001, 36.679433365517774]]),
+        5
+      )
+    ).toStrictEqual(['eyebx']);
+  });
 });
 
 describe('Test along methods for MultiLineStrings', () => {
@@ -103,5 +112,26 @@ describe('Test error throwing', () => {
 
       getGeohashesAlong(point as any, 5);
     }).toThrow();
+  });
+
+  test('Null, undefined, and null-geometry Feature inputs throw InputError', () => {
+    expect(() => getGeohashesAlong(null as any, 5)).toThrow(
+      /Unsupported GeoJSON type/
+    );
+    expect(() => getGeohashesAlong(undefined as any, 5)).toThrow(
+      /Unsupported GeoJSON type/
+    );
+    expect(() =>
+      getGeohashesAlong({ type: 'Feature', geometry: null, properties: {} } as any, 5)
+    ).toThrow(/Unsupported GeoJSON type/);
+  });
+
+  test('Invalid precision throws even for empty LineString coordinates', () => {
+    expect(() => getGeohashesAlongLineString(lineString([]), 0)).toThrow(
+      RangeError
+    );
+    expect(() => getGeohashesAlongLineString(lineString([]), 1.5)).toThrow(
+      RangeError
+    );
   });
 });

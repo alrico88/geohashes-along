@@ -1,7 +1,13 @@
 import {GeoJSON, Geometry} from 'geojson';
 
 class InputError extends Error {
-  public message = 'Unsupported GeoJSON type. Only LineString and MultiLineString Features or Geometries are allowed';
+  constructor(
+    message = 'Unsupported GeoJSON type. Only LineString and MultiLineString Features or Geometries are allowed'
+  ) {
+    super(message);
+    this.name = 'InputError';
+    Object.setPrototypeOf(this, InputError.prototype);
+  }
 }
 
 /**
@@ -9,10 +15,10 @@ class InputError extends Error {
  *
  * @param {Geometry} geometry
  */
-function validateGeoJSONGeometry(geometry: Geometry): void {
+function validateGeoJSONGeometry(geometry: Geometry | null | undefined): void {
   const validGeometryTypes = ['LineString', 'MultiLineString'];
 
-  if (!validGeometryTypes.includes(geometry.type)) {
+  if (!geometry || !validGeometryTypes.includes(geometry.type)) {
     throw new InputError();
   }
 }
@@ -24,6 +30,10 @@ function validateGeoJSONGeometry(geometry: Geometry): void {
  * @param {GeoJSON} geojson
  */
 export function validateGeoJSONInput(geojson: GeoJSON): void {
+  if (!geojson || typeof geojson !== 'object') {
+    throw new InputError();
+  }
+
   switch (geojson.type) {
     case 'Feature':
       validateGeoJSONGeometry(geojson.geometry);

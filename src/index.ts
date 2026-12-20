@@ -4,6 +4,12 @@ import {Feature, LineString, MultiLineString, Position} from 'geojson';
 import {getLineStringsFromMultiLineString} from './helpers/simplify';
 import {validateGeoJSONInput} from './helpers/validator';
 
+function validatePrecision(precision: number): void {
+  if (!Number.isInteger(precision) || precision < 1 || precision > 12) {
+    throw new RangeError('Precision must be an integer between 1 and 12');
+  }
+}
+
 /**
  * Get a list of geohashes along a LineString Geometry
  *
@@ -13,7 +19,12 @@ import {validateGeoJSONInput} from './helpers/validator';
  * @return {string[]} The geohashes along the LineString
  */
 export function getGeohashesAlongLineString(lineString: LineString, precision: number): string[] {
+  validatePrecision(precision);
   const coords: Position[] = coordAll(lineString);
+
+  if (coords.length === 1) {
+    return getGeohashesBetweenCoordinates(coords[0], coords[0], precision);
+  }
 
   const uniqueGeohashes = coords.reduce((agg, coord, index) => {
     const nextCoord = coords[index + 1];
@@ -29,9 +40,9 @@ export function getGeohashesAlongLineString(lineString: LineString, precision: n
     });
 
     return agg;
-  }, new Set());
+  }, new Set<string>());
 
-  return Array.from(uniqueGeohashes as Set<string>);
+  return Array.from(uniqueGeohashes);
 }
 
 /**
@@ -43,6 +54,7 @@ export function getGeohashesAlongLineString(lineString: LineString, precision: n
  * @return {string[]} The geohashes along the MultiLineString
  */
 export function getGeohashesAlongMultiLineString(multiLineString: MultiLineString, precision: number): string[] {
+  validatePrecision(precision);
   const asLineStringsArray = getLineStringsFromMultiLineString(multiLineString);
 
   const geohashes = asLineStringsArray.map((lineString) => getGeohashesAlongLineString(lineString, precision)).flat(1);
@@ -60,6 +72,7 @@ export function getGeohashesAlongMultiLineString(multiLineString: MultiLineStrin
  */
 export function getGeohashesAlong(feature: Feature<LineString | MultiLineString> | LineString | MultiLineString, precision: number): string[] {
   validateGeoJSONInput(feature);
+  validatePrecision(precision);
 
   if (feature.type === 'Feature') {
     return getGeohashesAlong(feature.geometry, precision);
