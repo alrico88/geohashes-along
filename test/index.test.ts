@@ -55,6 +55,24 @@ describe('Test along methods for LineStrings', () => {
 
     expect(getGeohashesAlong(feature, 5)).toStrictEqual(['eyebx', 'eys08']);
   });
+
+  test('Diagonal precision-1 LineString completes promptly without hanging', () => {
+    const start = performance.now();
+    const hashes = getGeohashesAlong(
+      {
+        type: 'LineString',
+        coordinates: [
+          [0, 70],
+          [90, 30],
+        ],
+      },
+      1
+    );
+    const elapsedMs = performance.now() - start;
+
+    expect(elapsedMs).toBeLessThan(50);
+    expect(hashes).toStrictEqual(['g', 'u', 'v', 't', 'w']);
+  });
 });
 
 describe('Test along methods for MultiLineStrings', () => {
