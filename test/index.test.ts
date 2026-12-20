@@ -45,6 +45,16 @@ describe('Test along methods for LineStrings', () => {
       getGeohashesAlongLineString(lineString([[-5.646972656250001, 36.679433365517774]]), 5)
     ).toStrictEqual(['eyebx']);
   });
+
+  test('Valid LineString Feature delegates to geometry', () => {
+    const feature: Feature<LineString> = {
+      type: 'Feature',
+      geometry: lineStringInTwo,
+      properties: {},
+    };
+
+    expect(getGeohashesAlong(feature, 5)).toStrictEqual(['eyebx', 'eys08']);
+  });
 });
 
 describe('Test along methods for MultiLineStrings', () => {
