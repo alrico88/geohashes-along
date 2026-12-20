@@ -1,6 +1,6 @@
 {
   "name": "geohashes-along",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Get a list of geohashes along a GeoJSON LineString or MultiLineString",
   "keywords": [
     "along",
